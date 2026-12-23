@@ -1101,17 +1101,29 @@ static void command_changedpimapping(struct client *client, const struct command
 	struct razer_mouse_dpimapping *mapping;
 	int err;
 	uint32_t errorcode = ERR_NONE;
+	uint32_t dim;
+	uint32_t res;
+	uint32_t id;
 
 	if (len < CMD_SIZE(changedpimapping)) {
 		errorcode = ERR_CMDSIZE;
 		goto error;
 	}
+
+	dim = be32_to_cpu(cmd->changedpimapping.dimension);
+	res = be32_to_cpu(cmd->changedpimapping.new_resolution);
+	id = be32_to_cpu(cmd->changedpimapping.id);
+	if (dim >= RAZER_NR_DIMS) {
+		errorcode = ERR_FAIL;
+		goto error;
+	}
+
 	mouse = find_mouse(cmd->idstr);
 	if (!mouse) {
 		errorcode = ERR_NOMOUSE;
 		goto error;
 	}
-	mapping = find_mouse_dpimapping(mouse, be32_to_cpu(cmd->changedpimapping.id));
+	mapping = find_mouse_dpimapping(mouse, id);
 	if (!mapping || !mapping->change) {
 		errorcode = ERR_FAIL;
 		goto error;
@@ -1122,9 +1134,7 @@ static void command_changedpimapping(struct client *client, const struct command
 		errorcode = ERR_CLAIM;
 		goto error;
 	}
-	err = mapping->change(mapping,
-			      be32_to_cpu(cmd->changedpimapping.dimension),
-			      be32_to_cpu(cmd->changedpimapping.new_resolution));
+	err = mapping->change(mapping, (enum razer_dimension)dim, (enum razer_mouse_res)res);
 	if (err)
 		errorcode = ERR_FAIL;
 	mouse->release(mouse);

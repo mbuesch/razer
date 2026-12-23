@@ -522,6 +522,8 @@ static int deathadder_chroma_change_dpimapping(struct razer_mouse_dpimapping *d,
 {
 	struct deathadder_chroma_driver_data *drv_data;
 
+	if ((unsigned int)dim >= ARRAY_SIZE(d->res))
+		return -EINVAL;
 	if (!(d->dimension_mask & (1 << dim)))
 		return -EINVAL;
 
