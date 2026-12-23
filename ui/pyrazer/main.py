@@ -28,7 +28,7 @@ import select
 import hashlib
 import struct
 
-RAZER_VERSION	= "0.44"
+RAZER_VERSION	= "0.45"
 
 
 class RazerEx(Exception):
